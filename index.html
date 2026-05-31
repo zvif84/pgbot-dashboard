@@ -5,398 +5,390 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Apex Engine Dashboard</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-  
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #080d16; color: #e2e8f0; font-family: 'Inter', -apple-system, sans-serif; padding: 24px 20px; min-height: 100vh; }
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: #0f1724; }
-  ::-webkit-scrollbar-thumb { background: #1e2d42; border-radius: 2px; }
-
-  .mono { font-family: 'JetBrains Mono', monospace; }
-  .green { color: #10b981; }
-  .red { color: #ef4444; }
-  .yellow { color: #fbbf24; }
-  .dim { color: #64748b; }
-  .subdim { color: #475569; }
-  .muted { color: #94a3b8; }
-
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
-  .header-left { display: flex; align-items: center; gap: 16px; }
-  .header-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
-  .header-sub { font-size: 11px; color: #475569; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
-  .header-right { display: flex; align-items: center; gap: 16px; }
-  .clock { font-size: 16px; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: #94a3b8; }
-  .clock-date { font-size: 10px; color: #475569; }
-
-  .status-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 20px; }
-  .status-dot { width: 8px; height: 8px; border-radius: 50%; }
-  .status-text { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; font-family: 'JetBrains Mono', monospace; }
-  .status-running .status-dot { background: #10b981; box-shadow: 0 0 8px #10b981; animation: pulse 2s infinite; }
-  .status-running { background: rgba(16,185,129,0.15); border: 1px solid #10b98140; }
-  .status-running .status-text { color: #34d399; }
-  .status-weekend .status-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-  .status-weekend { background: rgba(245,158,11,0.15); border: 1px solid #f59e0b40; }
-  .status-weekend .status-text { color: #fbbf24; }
-  .status-stopped .status-dot, .status-kill_switch .status-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-  .status-stopped, .status-kill_switch { background: rgba(239,68,68,0.15); border: 1px solid #ef444440; }
-  .status-stopped .status-text, .status-kill_switch .status-text { color: #f87171; }
-  .status-offline .status-dot { background: #475569; }
-  .status-offline { background: rgba(71,85,105,0.15); border: 1px solid #47556940; }
-  .status-offline .status-text { color: #94a3b8; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }
-
-  .card {
-    background: linear-gradient(135deg, #0f1724 0%, #131d2e 100%);
-    border: 1px solid #1e2d42; border-radius: 12px; padding: 20px 24px;
-    position: relative; overflow: hidden;
-  }
-  .card-wide { grid-column: 1 / -1; }
-  .card-accent { position: absolute; top: 0; left: 0; right: 0; height: 2px; }
-  .card-title { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; font-family: 'JetBrains Mono', monospace; }
-
-  .metric-value { font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.5px; }
-  .metric-label { font-size: 10px; color: #64748b; margin-top: 2px; }
-  .metric-lg .metric-value { font-size: 28px; }
-  .metric-sm .metric-value { font-size: 20px; }
-  .metric-xs .metric-value { font-size: 14px; }
-
-  .bar-track { width: 100%; height: 4px; background: #1e2d42; border-radius: 2px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
-
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 12px; border-radius: 6px;
-    font-size: 11px; font-family: 'JetBrains Mono', monospace;
-  }
-  .pill-on { background: rgba(16,185,129,0.1); border: 1px solid #10b98130; color: #34d399; }
-  .pill-off { background: rgba(239,68,68,0.1); border: 1px solid #ef444430; color: #f87171; }
-
-  .flex { display: flex; }
-  .flex-between { justify-content: space-between; }
-  .flex-wrap { flex-wrap: wrap; }
-  .gap-6 { gap: 6px; }
-  .gap-8 { gap: 8px; }
-  .gap-12 { gap: 12px; }
-  .gap-24 { gap: 24px; }
-  .mt-12 { margin-top: 12px; }
-  .mt-16 { margin-top: 16px; }
-  .mb-8 { margin-bottom: 8px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-
-  table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
-  th { text-align: left; padding: 8px 12px; color: #475569; font-size: 10px; font-weight: 600; letter-spacing: 1px; border-bottom: 1px solid #1e2d42; }
-  td { padding: 10px 12px; }
-  tr + tr { border-top: 1px solid #1e2d4220; }
-
-  .footer { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #334155; font-family: 'JetBrains Mono', monospace; flex-wrap: wrap; gap: 8px; }
-  .source-badge { padding: 3px 8px; border-radius: 4px; font-size: 10px; }
-
-  .error-banner { background: rgba(239,68,68,0.1); border: 1px solid #ef444440; border-radius: 8px; padding: 16px; text-align: center; color: #f87171; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin-bottom: 16px; }
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #080d16; color: #e2e8f0; font-family: 'Inter', -apple-system, sans-serif; padding: 24px 20px; min-height: 100vh; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #0f1724; }
+::-webkit-scrollbar-thumb { background: #1e2d42; border-radius: 2px; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.green { color: #10b981; }
+.red { color: #ef4444; }
+.yellow { color: #fbbf24; }
+.dim { color: #64748b; }
+.subdim { color: #475569; }
+.muted { color: #94a3b8; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.header-left { display: flex; align-items: center; gap: 16px; }
+.header-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+.header-sub { font-size: 11px; color: #475569; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+.header-right { display: flex; align-items: center; gap: 16px; }
+.clock { font-size: 16px; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: #94a3b8; }
+.clock-date { font-size: 10px; color: #475569; }
+.env-select { background: #0f1724; color: #94a3b8; border: 1px solid #1e2d42; border-radius: 6px; padding: 5px 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; cursor: pointer; }
+.env-select:focus { outline: none; border-color: #3b82f6; }
+.status-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 20px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; }
+.status-text { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; font-family: 'JetBrains Mono', monospace; }
+.status-running .status-dot { background: #10b981; box-shadow: 0 0 8px #10b981; animation: pulse 2s infinite; }
+.status-running { background: rgba(16,185,129,0.15); border: 1px solid #10b98140; }
+.status-running .status-text { color: #34d399; }
+.status-weekend .status-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+.status-weekend { background: rgba(245,158,11,0.15); border: 1px solid #f59e0b40; }
+.status-weekend .status-text { color: #fbbf24; }
+.status-stopped .status-dot, .status-kill_switch .status-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+.status-stopped, .status-kill_switch { background: rgba(239,68,68,0.15); border: 1px solid #ef444440; }
+.status-stopped .status-text, .status-kill_switch .status-text { color: #f87171; }
+.status-offline .status-dot { background: #475569; }
+.status-offline { background: rgba(71,85,105,0.15); border: 1px solid #47556940; }
+.status-offline .status-text { color: #94a3b8; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.card {
+background: linear-gradient(135deg, #0f1724 0%, #131d2e 100%);
+border: 1px solid #1e2d42; border-radius: 12px; padding: 20px 24px;
+position: relative; overflow: hidden;
+}
+.card-wide { grid-column: 1 / -1; }
+.card-accent { position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.card-title { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; font-family: 'JetBrains Mono', monospace; }
+.metric-value { font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.5px; }
+.metric-label { font-size: 10px; color: #64748b; margin-top: 2px; }
+.metric-lg .metric-value { font-size: 28px; }
+.metric-sm .metric-value { font-size: 20px; }
+.metric-xs .metric-value { font-size: 14px; }
+.bar-track { width: 100%; height: 4px; background: #1e2d42; border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+.pill {
+display: inline-flex; align-items: center; gap: 6px;
+padding: 4px 12px; border-radius: 6px;
+font-size: 11px; font-family: 'JetBrains Mono', monospace;
+}
+.pill-on { background: rgba(16,185,129,0.1); border: 1px solid #10b98130; color: #34d399; }
+.pill-off { background: rgba(239,68,68,0.1); border: 1px solid #ef444430; color: #f87171; }
+.flex { display: flex; }
+.flex-between { justify-content: space-between; }
+.flex-wrap { flex-wrap: wrap; }
+.gap-6 { gap: 6px; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-24 { gap: 24px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-8 { margin-bottom: 8px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+th { text-align: left; padding: 8px 12px; color: #475569; font-size: 10px; font-weight: 600; letter-spacing: 1px; border-bottom: 1px solid #1e2d42; }
+td { padding: 10px 12px; }
+tr + tr { border-top: 1px solid #1e2d4220; }
+.footer { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #334155; font-family: 'JetBrains Mono', monospace; flex-wrap: wrap; gap: 8px; }
+.source-badge { padding: 3px 8px; border-radius: 4px; font-size: 10px; }
+.error-banner { background: rgba(239,68,68,0.1); border: 1px solid #ef444440; border-radius: 8px; padding: 16px; text-align: center; color: #f87171; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin-bottom: 16px; }
 </style>
 </head>
 <body>
-
 <div id="app">
-  <div class="header">
-    <div class="header-left">
-      <div>
-        <div class="header-title"><span style="color:#3b82f6">◆</span> APEX ENGINE <span style="font-size:12px;color:#475569;font-weight:500">v10.0</span></div>
-        <div class="header-sub">NQ • CON.F.US.ENQ.M26 • TopstepX $150K</div>
-      </div>
-    </div>
-    <div class="header-right">
-      <div id="status-badge" class="status-badge status-offline"><div class="status-dot"></div><span class="status-text">LOADING</span></div>
-      <div style="text-align:right">
-        <div id="clock" class="clock">--:--:--</div>
-        <div id="clock-date" class="clock-date">---</div>
-      </div>
-    </div>
-  </div>
-
-  <div id="error-banner" class="error-banner" style="display:none"></div>
-
-  <div class="grid">
-    <!-- Account -->
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,#3b82f6,transparent)"></div>
-      <div class="card-title">Account</div>
-      <div class="metric-lg"><div id="balance" class="metric-value">—</div><div class="metric-label">Balance</div></div>
-      <div class="flex gap-24 mt-16">
-        <div class="metric-sm"><div id="daily-pnl" class="metric-value">—</div><div class="metric-label">Today's P&L</div></div>
-        <div class="metric-sm"><div id="daily-trades" class="metric-value">—</div><div class="metric-label">Trades Today</div></div>
-      </div>
-    </div>
-
-    <!-- Risk -->
-    <div class="card" id="risk-card">
-      <div class="card-accent" id="risk-accent" style="background:linear-gradient(90deg,#10b981,transparent)"></div>
-      <div class="card-title">Risk Status</div>
-      <div class="flex flex-between mb-8">
-        <span class="muted" style="font-size:12px">MLL Buffer</span>
-        <span id="mll-buffer" class="mono" style="font-size:14px;font-weight:700">—</span>
-      </div>
-      <div class="bar-track"><div id="mll-bar" class="bar-fill" style="width:0%;background:#10b981"></div></div>
-      <div class="flex flex-between" style="margin-top:4px">
-        <span class="subdim" style="font-size:10px" id="mll-floor-label">Floor: —</span>
-        <span class="subdim" style="font-size:10px">MLL: $4,500</span>
-      </div>
-      <div class="flex flex-between mt-16 mb-8">
-        <span class="muted" style="font-size:12px">DLL Used</span>
-        <span id="dll-label" class="mono" style="font-size:12px">—</span>
-      </div>
-      <div class="bar-track"><div id="dll-bar" class="bar-fill" style="width:0%;background:#3b82f6"></div></div>
-    </div>
-
-    <!-- Position -->
-    <div class="card" id="position-card">
-      <div class="card-accent" id="pos-accent" style="background:linear-gradient(90deg,#475569,transparent)"></div>
-      <div class="card-title" id="pos-title">No Position</div>
-      <div id="pos-content">
-        <div style="font-size:14px;color:#475569;font-style:italic;padding:20px 0">Waiting for signal...</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid">
-    <!-- Stats -->
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,#8b5cf6,transparent)"></div>
-      <div class="card-title">Session Stats</div>
-      <div class="grid-2">
-        <div><div id="win-rate" class="metric-value" style="font-size:22px">—</div><div class="metric-label">Win Rate</div></div>
-        <div><div id="profit-factor" class="metric-value" style="font-size:22px">—</div><div class="metric-label">Profit Factor</div></div>
-        <div class="metric-xs"><div id="avg-winner" class="metric-value green">—</div><div class="metric-label">Avg Winner</div></div>
-        <div class="metric-xs"><div id="avg-loser" class="metric-value red">—</div><div class="metric-label">Avg Loser</div></div>
-      </div>
-    </div>
-
-    <!-- Filters -->
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,#06b6d4,transparent)"></div>
-      <div class="card-title">Active Filters</div>
-      <div id="filter-pills" class="flex flex-wrap gap-6"></div>
-      <div id="filter-detail" class="mt-12 mono dim" style="font-size:11px;line-height:1.8"></div>
-    </div>
-
-    <!-- Slippage -->
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,#f59e0b,transparent)"></div>
-      <div class="card-title">Fill Quality</div>
-      <div class="grid-3">
-        <div><div id="slip-avg" class="metric-value" style="font-size:20px">—</div><div class="metric-label">Avg (pts)</div></div>
-        <div><div id="slip-max" class="metric-value muted" style="font-size:20px">—</div><div class="metric-label">Max (pts)</div></div>
-        <div><div id="slip-count" class="metric-value muted" style="font-size:20px">—</div><div class="metric-label">Samples</div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Trades Table -->
-  <div class="card card-wide">
-    <div class="card-accent" style="background:linear-gradient(90deg,#3b82f6,transparent)"></div>
-    <div class="card-title">Today's Trades</div>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Time</th><th>Dir</th><th>Entry</th><th>Exit</th><th>P&L</th><th>TPs</th><th>Reason</th></tr></thead>
-        <tbody id="trades-body"><tr><td colspan="7" class="dim" style="text-align:center;padding:20px">No trades yet</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="footer">
-    <div>Far Rockaway Lab • Apex Engine v10.0 • PF 1.68 • WFE 1.03</div>
-    <div class="flex gap-8" style="align-items:center">
-      <div id="source-badge" class="source-badge" style="background:rgba(71,85,105,0.15);color:#94a3b8;border:1px solid #47556930">LOADING</div>
-      <span id="last-update">—</span>
-    </div>
-  </div>
+<div class="header">
+<div class="header-left">
+<div>
+<div class="header-title"><span style="color:#3b82f6">◆</span> APEX ENGINE <span style="font-size:12px;color:#475569;font-weight:500">v10.0</span></div>
+<div class="header-sub">NQ • CON.F.US.ENQ.M26 • TopstepX $150K • <span id="env-label" style="color:#3b82f6">XFA</span></div>
 </div>
-
+</div>
+<div class="header-right">
+<select id="env-select" class="env-select" title="Account view">
+<option value="xfa">XFA</option>
+<option value="practice">PRACTICE</option>
+<option value="combine">COMBINE</option>
+</select>
+<div id="status-badge" class="status-badge status-offline"><div class="status-dot"></div><span class="status-text">LOADING</span></div>
+<div style="text-align:right">
+<div id="clock" class="clock">--:--:--</div>
+<div id="clock-date" class="clock-date">---</div>
+</div>
+</div>
+</div>
+<div id="error-banner" class="error-banner" style="display:none"></div>
+<div class="grid">
+<!-- Account -->
+<div class="card">
+<div class="card-accent" style="background:linear-gradient(90deg,#3b82f6,transparent)"></div>
+<div class="card-title">Account</div>
+<div class="metric-lg"><div id="balance" class="metric-value">—</div><div class="metric-label">Balance</div></div>
+<div class="flex gap-24 mt-16">
+<div class="metric-sm"><div id="daily-pnl" class="metric-value">—</div><div class="metric-label">Today's P&L</div></div>
+<div class="metric-sm"><div id="daily-trades" class="metric-value">—</div><div class="metric-label">Trades Today</div></div>
+</div>
+</div>
+<!-- Risk -->
+<div class="card" id="risk-card">
+<div class="card-accent" id="risk-accent" style="background:linear-gradient(90deg,#10b981,transparent)"></div>
+<div class="card-title">Risk Status</div>
+<div class="flex flex-between mb-8">
+<span class="muted" style="font-size:12px">MLL Buffer</span>
+<span id="mll-buffer" class="mono" style="font-size:14px;font-weight:700">—</span>
+</div>
+<div class="bar-track"><div id="mll-bar" class="bar-fill" style="width:0%;background:#10b981"></div></div>
+<div class="flex flex-between" style="margin-top:4px">
+<span class="subdim" style="font-size:10px" id="mll-floor-label">Floor: —</span>
+<span class="subdim" style="font-size:10px">MLL: $4,500</span>
+</div>
+<div class="flex flex-between mt-16 mb-8">
+<span class="muted" style="font-size:12px">DLL Used</span>
+<span id="dll-label" class="mono" style="font-size:12px">—</span>
+</div>
+<div class="bar-track"><div id="dll-bar" class="bar-fill" style="width:0%;background:#3b82f6"></div></div>
+</div>
+<!-- Position -->
+<div class="card" id="position-card">
+<div class="card-accent" id="pos-accent" style="background:linear-gradient(90deg,#475569,transparent)"></div>
+<div class="card-title" id="pos-title">No Position</div>
+<div id="pos-content">
+<div style="font-size:14px;color:#475569;font-style:italic;padding:20px 0">Waiting for signal...</div>
+</div>
+</div>
+</div>
+<div class="grid">
+<!-- Stats -->
+<div class="card">
+<div class="card-accent" style="background:linear-gradient(90deg,#8b5cf6,transparent)"></div>
+<div class="card-title">Session Stats</div>
+<div class="grid-2">
+<div><div id="win-rate" class="metric-value" style="font-size:22px">—</div><div class="metric-label">Win Rate</div></div>
+<div><div id="profit-factor" class="metric-value" style="font-size:22px">—</div><div class="metric-label">Profit Factor</div></div>
+<div class="metric-xs"><div id="avg-winner" class="metric-value green">—</div><div class="metric-label">Avg Winner</div></div>
+<div class="metric-xs"><div id="avg-loser" class="metric-value red">—</div><div class="metric-label">Avg Loser</div></div>
+</div>
+</div>
+<!-- Filters -->
+<div class="card">
+<div class="card-accent" style="background:linear-gradient(90deg,#06b6d4,transparent)"></div>
+<div class="card-title">Active Filters</div>
+<div id="filter-pills" class="flex flex-wrap gap-6"></div>
+<div id="filter-detail" class="mt-12 mono dim" style="font-size:11px;line-height:1.8"></div>
+</div>
+<!-- Slippage -->
+<div class="card">
+<div class="card-accent" style="background:linear-gradient(90deg,#f59e0b,transparent)"></div>
+<div class="card-title">Fill Quality</div>
+<div class="grid-3">
+<div><div id="slip-avg" class="metric-value" style="font-size:20px">—</div><div class="metric-label">Avg (pts)</div></div>
+<div><div id="slip-max" class="metric-value muted" style="font-size:20px">—</div><div class="metric-label">Max (pts)</div></div>
+<div><div id="slip-count" class="metric-value muted" style="font-size:20px">—</div><div class="metric-label">Samples</div></div>
+</div>
+</div>
+</div>
+<!-- Trades Table -->
+<div class="card card-wide">
+<div class="card-accent" style="background:linear-gradient(90deg,#3b82f6,transparent)"></div>
+<div class="card-title">Today's Trades</div>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Time</th><th>Dir</th><th>Entry</th><th>Exit</th><th>P&L</th><th>TPs</th><th>Reason</th></tr></thead>
+<tbody id="trades-body"><tr><td colspan="7" class="dim" style="text-align:center;padding:20px">No trades yet</td></tr></tbody>
+</table>
+</div>
+</div>
+<div class="footer">
+<div>Far Rockaway Lab • Apex Engine v10.0 • PF 1.68 • WFE 1.03</div>
+<div class="flex gap-8" style="align-items:center">
+<div id="source-badge" class="source-badge" style="background:rgba(71,85,105,0.15);color:#94a3b8;border:1px solid #47556930">LOADING</div>
+<span id="last-update">—</span>
+</div>
+</div>
+</div>
 <script>
 const GIST_ID = "6fce562441580cba6307336c34ccf000";
-const GIST_FILE = "pgbot_status_practice.json";
 const POLL_INTERVAL = 15000; // 15 seconds
-const GIST_URL = `https://gist.githubusercontent.com/zvif84/${GIST_ID}/raw/${GIST_FILE}?_=${Date.now()}`;
+
+// --- Account/env selection ------------------------------------------------
+// View any account via ?env=xfa|practice|combine, or the header dropdown.
+// Each maps to the per-account file the bot's dashboard writer publishes.
+const ENV_FILES = {
+  xfa:      "pgbot_status_xfa.json",
+  practice: "pgbot_status_practice.json",
+  combine:  "pgbot_status_combine.json",
+};
+const DEFAULT_ENV = "xfa";
+function resolveEnv(v) { v = (v || "").toLowerCase(); return ENV_FILES[v] ? v : DEFAULT_ENV; }
+let CURRENT_ENV = resolveEnv(new URLSearchParams(location.search).get("env"));
+function gistFile() { return ENV_FILES[CURRENT_ENV]; }
 
 function fmt(val, sign = false) {
-  if (val == null) return "—";
-  const p = sign && val > 0 ? "+" : "";
-  return p + "$" + Math.abs(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+if (val == null) return "—";
+const p = sign && val > 0 ? "+" : "";
+return p + "$" + Math.abs(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function fmtP(val) { return val != null ? val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"; }
-
 function updateClock() {
-  const now = new Date();
-  const opts = { hour12: false, timeZone: "America/New_York" };
-  document.getElementById("clock").textContent = now.toLocaleTimeString("en-US", opts) + " ET";
-  document.getElementById("clock-date").textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" });
+const now = new Date();
+const opts = { hour12: false, timeZone: "America/New_York" };
+document.getElementById("clock").textContent = now.toLocaleTimeString("en-US", opts) + " ET";
+document.getElementById("clock-date").textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" });
 }
-
 function setStatus(status) {
-  const el = document.getElementById("status-badge");
-  const s = (status || "offline").toLowerCase();
-  el.className = `status-badge status-${s}`;
-  el.querySelector(".status-text").textContent = status || "OFFLINE";
+const el = document.getElementById("status-badge");
+const s = (status || "offline").toLowerCase();
+el.className = `status-badge status-${s}`;
+el.querySelector(".status-text").textContent = status || "OFFLINE";
 }
-
 function pill(name, active) {
-  return `<div class="pill ${active ? 'pill-on' : 'pill-off'}"><span style="font-size:8px">${active ? '●' : '○'}</span> ${name}</div>`;
+return `<div class="pill ${active ? 'pill-on' : 'pill-off'}"><span style="font-size:8px">${active ? '●' : '○'}</span> ${name}</div>`;
 }
-
 function render(d) {
-  // Status
-  setStatus(d.bot_status);
-
-  // Account
-  const a = d.account || {};
-  document.getElementById("balance").textContent = fmt(a.balance);
-  const pnlEl = document.getElementById("daily-pnl");
-  pnlEl.textContent = fmt(a.daily_pnl, true);
-  pnlEl.style.color = (a.daily_pnl || 0) >= 0 ? "#10b981" : "#ef4444";
-  document.getElementById("daily-trades").textContent = a.daily_trades || "0";
-
-  // Risk
-  const buf = (a.balance || 0) - (a.mll_floor || 0);
-  const mllEl = document.getElementById("mll-buffer");
-  mllEl.textContent = fmt(buf);
-  mllEl.style.color = buf < 1000 ? "#ef4444" : "#10b981";
-  document.getElementById("mll-bar").style.width = Math.min(100, (buf / 4500) * 100) + "%";
-  document.getElementById("mll-bar").style.background = buf < 1000 ? "#ef4444" : "#10b981";
-  document.getElementById("mll-floor-label").textContent = "Floor: " + fmt(a.mll_floor);
-  document.getElementById("risk-accent").style.background = `linear-gradient(90deg,${buf < 1000 ? '#ef4444' : buf < 2000 ? '#f59e0b' : '#10b981'},transparent)`;
-
-  const dllMax = Math.max(1000, Math.min(3000, buf * 0.35));
-  const dllUsed = (a.daily_pnl || 0) < 0 ? Math.abs(a.daily_pnl) : 0;
-  const dllPct = dllMax > 0 ? (dllUsed / dllMax) * 100 : 0;
-  document.getElementById("dll-label").textContent = fmt(dllUsed) + " / " + fmt(dllMax);
-  document.getElementById("dll-bar").style.width = Math.min(100, dllPct) + "%";
-  document.getElementById("dll-bar").style.background = dllPct > 80 ? "#ef4444" : dllPct > 50 ? "#f59e0b" : "#3b82f6";
-
-  // Position
-  const p = d.position || {};
-  const posTitle = document.getElementById("pos-title");
-  const posContent = document.getElementById("pos-content");
-  const posAccent = document.getElementById("pos-accent");
-  if (p.active) {
-    const c = p.direction === "LONG" ? "#10b981" : "#ef4444";
-    posAccent.style.background = `linear-gradient(90deg,${c},transparent)`;
-    posTitle.textContent = "Active Position";
-    const uC = (p.unrealized_pnl || 0) >= 0 ? "#10b981" : "#ef4444";
-    const htfHtml = p.htf_aligned
-      ? '<span style="color:#10b981">✓ Aligned</span>'
-      : '<span style="color:#f59e0b">⚠ Misaligned (0.5×)</span>';
-    posContent.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <div class="mono" style="font-size:20px;font-weight:700;color:${c}">${p.direction} ×${p.contracts}</div>
-        <div class="mono" style="font-size:18px;font-weight:700;color:${uC}">${fmt(p.unrealized_pnl, true)}</div>
-      </div>
-      <div class="mono muted mt-12" style="font-size:12px;line-height:1.8">
-        <div>Entry: ${fmtP(p.entry_price)} &nbsp;|&nbsp; Stop: ${fmtP(p.stop_price)}</div>
-        <div>TPs: ${p.tps_hit || 0}/3 hit &nbsp;|&nbsp; Age: ${p.duration_min || 0}m</div>
-        <div>HTF: ${htfHtml}</div>
-      </div>`;
-  } else {
-    posAccent.style.background = "linear-gradient(90deg,#475569,transparent)";
-    posTitle.textContent = "No Position";
-    posContent.innerHTML = '<div style="font-size:14px;color:#475569;font-style:italic;padding:20px 0">Waiting for signal...</div>';
-  }
-
-  // Stats
-  const s = d.cumulative_stats || {};
-  document.getElementById("win-rate").textContent = (s.win_rate || 0) + "%";
-  document.getElementById("profit-factor").textContent = (s.profit_factor || 0).toFixed(2);
-  document.getElementById("avg-winner").textContent = fmt(s.avg_winner);
-  document.getElementById("avg-loser").textContent = fmt(s.avg_loser);
-
-  // Filters
-  const f = d.filters || {};
-  document.getElementById("filter-pills").innerHTML = [
-    pill("NFZ", f.nfz), pill("Spike", f.spike_filter), pill("EZS Zones", f.zone_filter),
-    pill("HTF Dampener", f.htf_dampener), pill("TD6", f.td6), pill("EOD Trail", f.eod_trail),
-  ].join("");
-  const t30c = f.htf_trend_30m === "UP" ? "#10b981" : f.htf_trend_30m === "DOWN" ? "#ef4444" : "#94a3b8";
-  const t240c = f.htf_trend_240m === "UP" ? "#10b981" : f.htf_trend_240m === "DOWN" ? "#ef4444" : "#94a3b8";
-  const htfAlignHtml = f.htf_aligned ? '<span style="color:#10b981">ALIGNED</span>' : '<span style="color:#f59e0b">MISALIGNED</span>';
-  document.getElementById("filter-detail").innerHTML =
-    `Zones Active: ${f.zones_active || 0} &nbsp;|&nbsp; Slippage: ${(d.slippage || {}).avg || 0}pt avg (${(d.slippage || {}).status || '?'})<br>` +
-    `30m Trend: <span style="color:${t30c}">${f.htf_trend_30m || '?'}</span> | 240m Trend: <span style="color:${t240c}">${f.htf_trend_240m || '?'}</span> | HTF: ${htfAlignHtml}`;
-
-  // Slippage
-  const sl = d.slippage || {};
-  const slAvgEl = document.getElementById("slip-avg");
-  slAvgEl.textContent = sl.avg || "—";
-  slAvgEl.style.color = (sl.avg || 0) <= 1.5 ? "#10b981" : (sl.avg || 0) <= 2.5 ? "#f59e0b" : "#ef4444";
-  document.getElementById("slip-max").textContent = sl.max || "—";
-  document.getElementById("slip-count").textContent = sl.count || "—";
-
-  // Trades
-  const tbody = document.getElementById("trades-body");
-  const trades = d.trades_today || [];
-  if (trades.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="dim" style="text-align:center;padding:20px">No trades yet</td></tr>';
-  } else {
-    tbody.innerHTML = trades.map((t, i) => {
-      const dirC = t.dir === "LONG" ? "#10b981" : "#ef4444";
-      const pnlC = (t.pnl || 0) >= 0 ? "#10b981" : "#ef4444";
-      const reasonC = t.exit_reason === "ACTIVE" ? "#f59e0b" : "#64748b";
-      return `<tr style="animation:slideIn 0.3s ease ${i * 0.03}s both">
-        <td class="muted">${t.time || ''}</td>
-        <td style="color:${dirC};font-weight:600">${t.dir || ''}</td>
-        <td>${fmtP(t.entry)}</td>
-        <td>${t.exit ? fmtP(t.exit) : '—'}</td>
-        <td style="color:${pnlC};font-weight:600">${fmt(t.pnl, true)}</td>
-        <td class="muted">${t.tps || 0}/3</td>
-        <td style="color:${reasonC};font-size:11px">${t.exit_reason || ''}</td>
-      </tr>`;
-    }).join("");
-  }
-
-  // Footer
-  document.getElementById("source-badge").textContent = "LIVE";
-  document.getElementById("source-badge").style.background = "rgba(16,185,129,0.15)";
-  document.getElementById("source-badge").style.color = "#34d399";
-  document.getElementById("source-badge").style.border = "1px solid #10b98130";
-  document.getElementById("last-update").textContent = "Updated: " + new Date(d.last_update || Date.now()).toLocaleTimeString();
-
-  document.getElementById("error-banner").style.display = "none";
+// Status
+setStatus(d.bot_status);
+// Account
+const a = d.account || {};
+document.getElementById("balance").textContent = fmt(a.balance);
+const pnlEl = document.getElementById("daily-pnl");
+pnlEl.textContent = fmt(a.daily_pnl, true);
+pnlEl.style.color = (a.daily_pnl || 0) >= 0 ? "#10b981" : "#ef4444";
+document.getElementById("daily-trades").textContent = a.daily_trades || "0";
+// Risk
+const buf = (a.balance || 0) - (a.mll_floor || 0);
+const mllEl = document.getElementById("mll-buffer");
+mllEl.textContent = fmt(buf);
+mllEl.style.color = buf < 1000 ? "#ef4444" : "#10b981";
+document.getElementById("mll-bar").style.width = Math.min(100, (buf / 4500) * 100) + "%";
+document.getElementById("mll-bar").style.background = buf < 1000 ? "#ef4444" : "#10b981";
+document.getElementById("mll-floor-label").textContent = "Floor: " + fmt(a.mll_floor);
+document.getElementById("risk-accent").style.background = `linear-gradient(90deg,${buf < 1000 ? '#ef4444' : buf < 2000 ? '#f59e0b' : '#10b981'},transparent)`;
+const dllMax = Math.max(1000, Math.min(3000, buf * 0.35));
+const dllUsed = (a.daily_pnl || 0) < 0 ? Math.abs(a.daily_pnl) : 0;
+const dllPct = dllMax > 0 ? (dllUsed / dllMax) * 100 : 0;
+document.getElementById("dll-label").textContent = fmt(dllUsed) + " / " + fmt(dllMax);
+document.getElementById("dll-bar").style.width = Math.min(100, dllPct) + "%";
+document.getElementById("dll-bar").style.background = dllPct > 80 ? "#ef4444" : dllPct > 50 ? "#f59e0b" : "#3b82f6";
+// Position
+const p = d.position || {};
+const posTitle = document.getElementById("pos-title");
+const posContent = document.getElementById("pos-content");
+const posAccent = document.getElementById("pos-accent");
+if (p.active) {
+const c = p.direction === "LONG" ? "#10b981" : "#ef4444";
+posAccent.style.background = `linear-gradient(90deg,${c},transparent)`;
+posTitle.textContent = "Active Position";
+const uC = (p.unrealized_pnl || 0) >= 0 ? "#10b981" : "#ef4444";
+const htfHtml = p.htf_aligned
+? '<span style="color:#10b981">✓ Aligned</span>'
+: '<span style="color:#f59e0b">⚠ Misaligned (0.5×)</span>';
+posContent.innerHTML = `
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<div class="mono" style="font-size:20px;font-weight:700;color:${c}">${p.direction} ×${p.contracts}</div>
+<div class="mono" style="font-size:18px;font-weight:700;color:${uC}">${fmt(p.unrealized_pnl, true)}</div>
+</div>
+<div class="mono muted mt-12" style="font-size:12px;line-height:1.8">
+<div>Entry: ${fmtP(p.entry_price)} &nbsp;|&nbsp; Stop: ${fmtP(p.stop_price)}</div>
+<div>TPs: ${p.tps_hit || 0}/3 hit &nbsp;|&nbsp; Age: ${p.duration_min || 0}m</div>
+<div>HTF: ${htfHtml}</div>
+</div>`;
+} else {
+posAccent.style.background = "linear-gradient(90deg,#475569,transparent)";
+posTitle.textContent = "No Position";
+posContent.innerHTML = '<div style="font-size:14px;color:#475569;font-style:italic;padding:20px 0">Waiting for signal...</div>';
 }
-
+// Stats
+const s = d.cumulative_stats || {};
+document.getElementById("win-rate").textContent = (s.win_rate || 0) + "%";
+document.getElementById("profit-factor").textContent = (s.profit_factor || 0).toFixed(2);
+document.getElementById("avg-winner").textContent = fmt(s.avg_winner);
+document.getElementById("avg-loser").textContent = fmt(s.avg_loser);
+// Filters
+const f = d.filters || {};
+document.getElementById("filter-pills").innerHTML = [
+pill("NFZ", f.nfz), pill("Spike", f.spike_filter), pill("EZS Zones", f.zone_filter),
+pill("HTF Dampener", f.htf_dampener), pill("TD6", f.td6), pill("EOD Trail", f.eod_trail),
+].join("");
+const t30c = f.htf_trend_30m === "UP" ? "#10b981" : f.htf_trend_30m === "DOWN" ? "#ef4444" : "#94a3b8";
+const t240c = f.htf_trend_240m === "UP" ? "#10b981" : f.htf_trend_240m === "DOWN" ? "#ef4444" : "#94a3b8";
+const htfAlignHtml = f.htf_aligned ? '<span style="color:#10b981">ALIGNED</span>' : '<span style="color:#f59e0b">MISALIGNED</span>';
+document.getElementById("filter-detail").innerHTML =
+`Zones Active: ${f.zones_active || 0} &nbsp;|&nbsp; Slippage: ${(d.slippage || {}).avg || 0}pt avg (${(d.slippage || {}).status || '?'})<br>` +
+`30m Trend: <span style="color:${t30c}">${f.htf_trend_30m || '?'}</span> | 240m Trend: <span style="color:${t240c}">${f.htf_trend_240m || '?'}</span> | HTF: ${htfAlignHtml}`;
+// Slippage
+const sl = d.slippage || {};
+const slAvgEl = document.getElementById("slip-avg");
+slAvgEl.textContent = sl.avg || "—";
+slAvgEl.style.color = (sl.avg || 0) <= 1.5 ? "#10b981" : (sl.avg || 0) <= 2.5 ? "#f59e0b" : "#ef4444";
+document.getElementById("slip-max").textContent = sl.max || "—";
+document.getElementById("slip-count").textContent = sl.count || "—";
+// Trades
+const tbody = document.getElementById("trades-body");
+const trades = d.trades_today || [];
+if (trades.length === 0) {
+tbody.innerHTML = '<tr><td colspan="7" class="dim" style="text-align:center;padding:20px">No trades yet</td></tr>';
+} else {
+tbody.innerHTML = trades.map((t, i) => {
+const dirC = t.dir === "LONG" ? "#10b981" : "#ef4444";
+const pnlC = (t.pnl || 0) >= 0 ? "#10b981" : "#ef4444";
+const reasonC = t.exit_reason === "ACTIVE" ? "#f59e0b" : "#64748b";
+return `<tr style="animation:slideIn 0.3s ease ${i * 0.03}s both">
+<td class="muted">${t.time || ''}</td>
+<td style="color:${dirC};font-weight:600">${t.dir || ''}</td>
+<td>${fmtP(t.entry)}</td>
+<td>${t.exit ? fmtP(t.exit) : '—'}</td>
+<td style="color:${pnlC};font-weight:600">${fmt(t.pnl, true)}</td>
+<td class="muted">${t.tps || 0}/3</td>
+<td style="color:${reasonC};font-size:11px">${t.exit_reason || ''}</td>
+</tr>`;
+}).join("");
+}
+// Footer
+document.getElementById("source-badge").textContent = "LIVE";
+document.getElementById("source-badge").style.background = "rgba(16,185,129,0.15)";
+document.getElementById("source-badge").style.color = "#34d399";
+document.getElementById("source-badge").style.border = "1px solid #10b98130";
+document.getElementById("last-update").textContent = "Updated: " + new Date(d.last_update || Date.now()).toLocaleTimeString();
+document.getElementById("error-banner").style.display = "none";
+}
 function showError(msg) {
-  const el = document.getElementById("error-banner");
-  el.textContent = msg;
-  el.style.display = "block";
-  setStatus("OFFLINE");
-  document.getElementById("source-badge").textContent = "OFFLINE";
-  document.getElementById("source-badge").style.background = "rgba(239,68,68,0.15)";
-  document.getElementById("source-badge").style.color = "#f87171";
+const el = document.getElementById("error-banner");
+el.textContent = msg;
+el.style.display = "block";
+setStatus("OFFLINE");
+document.getElementById("source-badge").textContent = "OFFLINE";
+document.getElementById("source-badge").style.background = "rgba(239,68,68,0.15)";
+document.getElementById("source-badge").style.color = "#f87171";
 }
-
 let failCount = 0;
 async function fetchData() {
-  try {
-    const url = `https://gist.githubusercontent.com/zvif84/${GIST_ID}/raw/${GIST_FILE}?_=${Date.now()}`;
-    const res = await fetch(url, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
-    if (!text || text.trim() === "{}") {
-      showError("Bot hasn't pushed data yet — waiting for first update");
-      return;
-    }
-    const data = JSON.parse(text);
-    render(data);
-    failCount = 0;
-  } catch (e) {
-    failCount++;
-    if (failCount >= 3) {
-      showError("Unable to reach bot data — " + e.message);
-    }
-  }
+try {
+const url = `https://gist.githubusercontent.com/zvif84/${GIST_ID}/raw/${gistFile()}?_=${Date.now()}`;
+const res = await fetch(url, { cache: "no-store" });
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+const text = await res.text();
+if (!text || text.trim() === "{}") {
+showError(`No data yet for ${CURRENT_ENV.toUpperCase()} — waiting for the bot's first push to ${gistFile()}`);
+return;
 }
+const data = JSON.parse(text);
+render(data);
+failCount = 0;
+} catch (e) {
+failCount++;
+if (failCount >= 3) {
+showError("Unable to reach bot data — " + e.message);
+}
+}
+}
+
+// --- Env dropdown wiring --------------------------------------------------
+const envSel = document.getElementById("env-select");
+const envLabel = document.getElementById("env-label");
+envSel.value = CURRENT_ENV;
+envLabel.textContent = CURRENT_ENV.toUpperCase();
+envSel.addEventListener("change", () => {
+CURRENT_ENV = resolveEnv(envSel.value);
+envLabel.textContent = CURRENT_ENV.toUpperCase();
+const u = new URL(location.href);
+u.searchParams.set("env", CURRENT_ENV);
+history.replaceState(null, "", u);   // bookmarkable, survives refresh
+failCount = 0;
+fetchData();                          // immediate refresh on switch
+});
 
 // Boot
 updateClock();
